@@ -63,7 +63,7 @@ struct SidebarView: View {
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Palette.sidebar.ignoresSafeArea())
+        .background(Palette.sidebarPanel.ignoresSafeArea())
 #if os(macOS)
         .focusedSceneValue(\.showSettings, $showSettings)
 #endif

@@ -193,10 +193,10 @@ struct ChatView: View {
                     .padding(.horizontal, 16)
             }
             .fitsWidth()
+            .padding(.top, Zones.bandTop)
             .padding(.bottom, max(0, 8 - bottomInset))
             .background {
-                ChromeFade(edge: .bottom)
-                    .padding(.top, -16)
+                ComposerBand()
                     .ignoresSafeArea(edges: .bottom)
             }
             .padding(.top, 32)
