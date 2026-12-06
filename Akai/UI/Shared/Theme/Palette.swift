@@ -129,7 +129,7 @@ struct ChromeFade: View {
     var body: some View {
         let alphas: [Double] = edge == .top ? [0.92, 0.72, 0.28, 0] : [0, 0.28, 0.72, 0.92]
         LinearGradient(
-            stops: zip(alphas, [0, 0.3, 0.65, 1]).map { Gradient.Stop(color: Palette.background.opacity($0), location: $1) },
+            stops: zip(alphas, [0, 0.3, 0.65, 1]).map { Gradient.Stop(color: Palette.backdrop(edge).opacity($0), location: $1) },
             startPoint: .top,
             endPoint: .bottom
         )

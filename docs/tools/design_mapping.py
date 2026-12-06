@@ -112,6 +112,7 @@ RU = "lib/l10n/app_ru.arb"
 
 APP = "Akai/Application/AkaiApp.swift"
 PAL = "Akai/UI/Shared/Theme/Palette.swift"
+BACKDROP = "Akai/UI/Shared/Theme/Backdrop.swift"
 SCALE = "Akai/UI/Shared/Components/TextScale.swift"
 COMP = "Akai/UI/Shared/Chat/Components/ComposerView.swift"
 MSV = "Akai/UI/Shared/Chat/Components/ModelSelectorView.swift"
@@ -201,6 +202,12 @@ def palette():
                  extra=(C(EXT, "Color get surfaceBackground => surfaces.background;"),),
                  dark_note=DEVIATION + "Andrei: dark grey like Claude's and ChatGPT's chat areas (ChatGPT `--color-surface` #212121, "
                  "Claude `--bg-100` hsl(60 6.5% 12.2%) ≈ #21211D), set halfway to black; sources in docs/claude-reference.md.")
+    row("Chat backdrop", None, "flat `surfaceBackground` (see `background`)",
+        [S(BACKDROP, "static let backdropTop = background"), S(BACKDROP, "static let backdropBottom = dynamic(0xE8EDFA, 0x1C2130)"),
+         S(BACKDROP, "Gradient.Stop(color: Palette.backdropTop, location: 0.25),"), S(BACKDROP, "Gradient.Stop(color: Palette.backdropBottom, location: 0.88),"),
+         S(IOS, ".background(Backdrop().ignoresSafeArea())"), S(MAC, ".background(Backdrop())"), S(MAC, ".toolbarBackground(Palette.background, for: .windowToolbar)")],
+        "vertical gradient: `background` down to 25%, blending to `backdropBottom` 0xE8EDFA / 0x1C2130 at 88% and below; the Mac toolbar keeps `background`, the backdrop's top",
+        DEVIATION + "Ilya: a soft cool tint behind the composer that fades up into the usual background.")
     palette_pair("`container` ← `surfaceContainer`",
                  reg("card", "FFF4F4F4"), reg("card", "FF141414", True),
                  "lerp(background, card 0xFFF4F4F4, 0.5) = 0xFFFAFAFA", "lerp(background, card 0xFF141414, 0.5) = 0xFF0A0A0A",
@@ -360,7 +367,9 @@ def chrome():
         S(PAL, "RoundedRectangle(cornerRadius: min(24, rect.height / 2), style: .continuous).path(in: rect)"), "min(24, height / 2)",
         DEVIATION + "min(24, height/2) equals Conduit's pill at 44 pt and 24 when expanded.")
     row("`ChromeFade` colour", C(FADE, "final baseColor = backgroundColor ?? context.conduitTheme.surfaceBackground;"), "surfaceBackground",
-        S(PAL, "Palette.background.opacity($0)"), "`background`")
+        [S(PAL, "Palette.backdrop(edge).opacity($0)"), S(BACKDROP, "edge == .top ? backdropTop : backdropBottom")],
+        "the chat backdrop's colour at that edge: `backdropTop` = `background` at the top, `backdropBottom` at the bottom",
+        DEVIATION + "Ilya: the chat sits on a vertical gradient (see Chat backdrop), and each fade matches the gradient's flat end under it.")
     top = [C(FADE, f"baseColor.withValues(alpha: {a}),", n=1) for a in ("0.92", "0.72", "0.28", "0.0")]
     bottom = [C(FADE, f"baseColor.withValues(alpha: {a}),", n=2) for a in ("0.0", "0.28", "0.72", "0.92")]
     alphas = S(PAL, "let alphas: [Double] = edge == .top ? [0.92, 0.72, 0.28, 0] : [0, 0.28, 0.72, 0.92]")

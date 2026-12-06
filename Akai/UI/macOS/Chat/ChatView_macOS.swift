@@ -115,7 +115,7 @@ struct ChatView: View {
             } action: { width in
                 detailWidth = width
             }
-            .background(Palette.background)
+            .background(Backdrop())
             .background {
                 Button("New Chat", action: onNewConversationTap)
                     .keyboardShortcut(KeyEquivalent("n"), modifiers: .command)
