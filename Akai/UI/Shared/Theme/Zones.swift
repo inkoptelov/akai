@@ -1,13 +1,8 @@
 import SwiftUI
 
 extension Palette {
-    static let window = dynamic(0xEBEBEE, 0x000000)
-    static let composerBand = dynamic(0xF7F7F8, 0x191919)
-#if os(macOS)
-    static let sidebarPanel = background
-#else
-    static let sidebarPanel = sidebar
-#endif
+    static let window = dynamic(0xE4DDD1, 0x050404)
+    static let composerBand = sidebar
 }
 
 enum Zones {

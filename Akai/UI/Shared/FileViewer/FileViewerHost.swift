@@ -217,7 +217,7 @@ struct FileViewerDrawer: View {
             )
             .background {
                 UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24, style: .continuous)
-                    .fill(Palette.background)
+                    .fill(Palette.sidebar)
                     .ignoresSafeArea()
             }
             .offset(y: offset)
