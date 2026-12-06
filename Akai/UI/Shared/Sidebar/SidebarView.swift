@@ -40,6 +40,9 @@ struct SidebarView: View {
         VStack(alignment: .leading, spacing: 0) {
             header
                 .padding(.horizontal, 16)
+#if os(macOS)
+                .padding(.top, 16)
+#endif
 
             ScrollView {
                 ConversationHistoryList(

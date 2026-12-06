@@ -36,8 +36,8 @@ extension View {
             RoundedRectangle(cornerRadius: Zones.panelRadius, style: .continuous)
                 .fill(Palette.sidebar)
                 .paperShadow()
-                .padding(Zones.cardInset)
         }
+        .padding(Zones.cardInset)
     }
 
     func sidePanel() -> some View {
