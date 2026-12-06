@@ -64,7 +64,7 @@ struct SidebarView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
 #if os(macOS)
-        .background(Palette.sidebar, in: RoundedRectangle(cornerRadius: Zones.panelRadius, style: .continuous))
+        .paperCard()
         .background(Palette.background.ignoresSafeArea())
         .focusedSceneValue(\.showSettings, $showSettings)
 #else
