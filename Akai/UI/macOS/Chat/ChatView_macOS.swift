@@ -100,11 +100,11 @@ struct ChatView: View {
                     composer
                         .padding(.horizontal, 16)
                 }
-                .padding(.top, Zones.bandTop)
                 .padding(.bottom, 8)
                 .frame(maxWidth: .infinity)
                 .background {
-                    ComposerBand()
+                    ChromeFade(edge: .bottom)
+                        .padding(.top, -16)
                 }
                 .padding(.top, 32)
             }
@@ -115,7 +115,7 @@ struct ChatView: View {
             } action: { width in
                 detailWidth = width
             }
-            .chatPanel()
+            .background(Palette.background)
             .background {
                 Button("New Chat", action: onNewConversationTap)
                     .keyboardShortcut(KeyEquivalent("n"), modifiers: .command)
@@ -131,7 +131,7 @@ struct ChatView: View {
                     }
                 }
             }
-            .toolbarBackground(Palette.window, for: .windowToolbar)
+            .toolbarBackground(Palette.background, for: .windowToolbar)
             .fileViewerHost(resetOn: conversationStore.selectedConversation?.id)
             .chatMenuDialogs(conversationStore, action: $chatAction)
         }

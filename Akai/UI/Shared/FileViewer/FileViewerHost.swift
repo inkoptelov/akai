@@ -154,7 +154,7 @@ struct FileViewerDivider: View {
 
     var body: some View {
         Rectangle()
-            .fill(Palette.window)
+            .fill(Palette.background)
             .frame(width: 1)
             .frame(maxHeight: .infinity)
             .overlay {

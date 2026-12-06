@@ -10,7 +10,7 @@ enum Palette {
     static let container = dynamic(0xF7F4EE, 0x0F0D0C)
     static let containerHighest = dynamic(0xEFEAE1, 0x2A2723)
     static let sidebar = dynamic(0xF2EDE4, 0x13110F)
-    static let userBubble = dynamic(0xEEE9E0, 0x2C2925)
+    static let userBubble = dynamic(0xF2EDE4, 0x13110F)
     static let control = dynamic(0xE8E2D7, 0x2A2622)
     static let border = dynamic(0xE3DCD0, 0x37332D)
     static let divider = dynamic(0xEFEAE1, 0x2C2925)
