@@ -63,9 +63,12 @@ struct SidebarView: View {
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Palette.sidebar.ignoresSafeArea())
 #if os(macOS)
+        .background(Palette.sidebar, in: RoundedRectangle(cornerRadius: Zones.panelRadius, style: .continuous))
+        .background(Palette.background.ignoresSafeArea())
         .focusedSceneValue(\.showSettings, $showSettings)
+#else
+        .background(Palette.sidebar.ignoresSafeArea())
 #endif
         .sheet(isPresented: $showSettings) {
             Settings()
