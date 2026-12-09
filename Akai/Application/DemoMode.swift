@@ -93,7 +93,7 @@ enum DemoMode {
                 chats.messages = messages
             }
             if screen == "thinking" {
-                chats.conversationState = .loading
+                chats.demoThinking()
             }
         }
 
