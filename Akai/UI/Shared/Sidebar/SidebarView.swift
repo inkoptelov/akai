@@ -74,7 +74,9 @@ struct SidebarView: View {
                     },
                     onRename: conversationStore.rename,
                     onTogglePin: conversationStore.togglePin,
-                    activity: conversationStore.activity(for:)
+                    activity: conversationStore.activity(for:),
+                    atHome: conversationStore.atHome,
+                    onHome: onNewConversationTap
                 )
                 .padding(.bottom, 16)
             }

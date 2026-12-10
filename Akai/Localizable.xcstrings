@@ -2501,6 +2501,16 @@
         }
       }
     },
+    "Home": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Главная"
+          }
+        }
+      }
+    },
     "How Claude should answer in this project: tone, rules, what to keep in mind": {
       "localizations": {
         "ru": {
