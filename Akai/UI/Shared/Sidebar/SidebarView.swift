@@ -74,9 +74,7 @@ struct SidebarView: View {
                     },
                     onRename: conversationStore.rename,
                     onTogglePin: conversationStore.togglePin,
-                    activity: conversationStore.activity(for:),
-                    atHome: conversationStore.atHome,
-                    onHome: onNewConversationTap
+                    activity: conversationStore.activity(for:)
                 )
                 .padding(.bottom, 16)
             }
@@ -157,7 +155,7 @@ struct SidebarView: View {
                 .paperControl(Circle())
                 .accessibilityLabel(Text("Settings"))
 
-                Spacer(minLength: 8)
+                homeButton
 
                 if #available(iOS 26, macOS 26, *) {
                     HStack(spacing: 0) {
@@ -188,11 +186,47 @@ struct SidebarView: View {
         .accessibilityLabel(Text("Search"))
     }
 
+    private var homeButton: some View {
+        Button(action: onNewConversationTap) {
+            HStack(spacing: 8) {
+                Image("akai-mark-white")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .scaledFrame(width: Metrics.sidebar(22), height: Metrics.sidebar(22))
+                Text("Home")
+                    .appFont(size: Metrics.sidebar(16), weight: .semibold)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity)
+            .scaledFrame(height: Metrics.control)
+            .background(Capsule().fill(LinearGradient(colors: [Palette.homeTop, Palette.homeBottom], startPoint: .top, endPoint: .bottom)))
+            .overlay(Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 0.5))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(HomeButtonStyle())
+        .accessibilityLabel(Text("Home"))
+        .accessibilityAddTraits(conversationStore.atHome ? .isSelected : [])
+        .accessibilityIdentifier("sidebar.home")
+    }
+
     private var newChatButton: some View {
         Button(action: onNewConversationTap) {
             ToolbarGlyph(systemImage: "square.and.pencil")
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("New chat"))
+    }
+}
+
+private struct HomeButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .brightness(configuration.isPressed ? -0.08 : 0)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }

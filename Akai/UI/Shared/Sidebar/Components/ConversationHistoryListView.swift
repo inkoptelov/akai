@@ -55,8 +55,6 @@ struct ConversationHistoryList: View {
     var onRename: (_ conversation: Conversation, _ title: String) -> ()
     var onTogglePin: (_ conversation: Conversation) -> ()
     var activity: (_ conversation: Conversation) -> ConversationStore.Activity = { _ in .idle }
-    var atHome = false
-    var onHome: (() -> ())?
 
     @State private var renaming: Conversation?
     @State private var newTitle = ""
@@ -88,10 +86,6 @@ struct ConversationHistoryList: View {
         projects.enabled && (!isSearching || !projects.projects.isEmpty)
     }
 
-    private var showsHome: Bool {
-        onHome != nil && !isSearching
-    }
-
     private func chats(of project: HubProject) -> [Conversation] {
         conversations.filter { $0.projectID == project.id }.sorted { $0.updatedAt > $1.updatedAt }
     }
@@ -116,11 +110,6 @@ struct ConversationHistoryList: View {
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 0) {
-            if showsHome, let onHome {
-                homeRow(onHome)
-                    .padding(.top, 8)
-            }
-
             if showsProjects {
                 projectsSection
             }
@@ -134,7 +123,7 @@ struct ConversationHistoryList: View {
             }
 
             if !pinned.isEmpty {
-                SidebarSectionHeader(title: String(localized: "Pinned"), first: !showsProjects && !showsHome, expanded: $showPinned)
+                SidebarSectionHeader(title: String(localized: "Pinned"), first: !showsProjects, expanded: $showPinned)
                 if showPinned || isSearching {
                     ForEach(pinned, id: \.id) { conversation in
                         row(conversation, group: "pinned")
@@ -143,7 +132,7 @@ struct ConversationHistoryList: View {
             }
 
             if !recent.isEmpty {
-                SidebarSectionHeader(title: String(localized: "Recent"), first: pinned.isEmpty && !showsProjects && !showsHome, expanded: $showRecent)
+                SidebarSectionHeader(title: String(localized: "Recent"), first: pinned.isEmpty && !showsProjects, expanded: $showRecent)
                 if showRecent || isSearching {
                     ForEach(recent, id: \.id) { conversation in
                         row(conversation, group: "recent")
@@ -186,7 +175,7 @@ struct ConversationHistoryList: View {
     @ViewBuilder
     private var projectsSection: some View {
         let list = projects.projects
-        SidebarSectionHeader(title: String(localized: "Projects"), first: !showsHome, expanded: $showProjects, collapsible: !list.isEmpty && !isSearching) {
+        SidebarSectionHeader(title: String(localized: "Projects"), first: true, expanded: $showProjects, collapsible: !list.isEmpty && !isSearching) {
             Button(action: projects.onNew) {
                 Image(systemName: "plus")
                     .appFont(size: Metrics.sidebar(17), weight: .medium)
@@ -214,46 +203,6 @@ struct ConversationHistoryList: View {
                 }
             }
         }
-    }
-
-    private func homeRow(_ action: @escaping () -> ()) -> some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                Color.clear
-                    .scaledFrame(width: Metrics.sidebar(22), height: Metrics.sidebar(22))
-                    .overlay {
-                        Image("akai-logo")
-                            .resizable()
-                            .interpolation(.high)
-                            .scaledToFit()
-                            .scaledFrame(width: Metrics.sidebar(26), height: Metrics.sidebar(26))
-                    }
-                    .accessibilityHidden(true)
-                Text("Home")
-                    .lineLimit(1)
-                    .appFont(size: Metrics.sidebar(17), weight: atHome ? .semibold : .regular)
-                    .foregroundStyle(Palette.text)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, TextScale.isMac ? 6 : 8)
-            .scaledFrame(minHeight: TextScale.isMac ? 0 : Metrics.control)
-            .background {
-                if atHome {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Palette.containerHighest)
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Palette.brand, lineWidth: 1.5)
-                }
-            }
-            .contentShape(Rectangle())
-            .animation(.easeOut(duration: 0.15), value: atHome)
-        }
-        .buttonStyle(SidebarRowStyle())
-        .accessibilityAddTraits(atHome ? .isSelected : [])
-        .accessibilityIdentifier("sidebar.home")
-        .padding(.horizontal, 8)
-        .padding(.vertical, 1)
     }
 
     private func projectRow(_ project: HubProject) -> some View {
