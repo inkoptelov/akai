@@ -1,0 +1,70 @@
+name: Preview
+
+on:
+  push:
+    branches: [preview-mac]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: .spm
+          key: spm-${{ hashFiles('Akai.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+      - name: Build
+        run: |
+          set -o pipefail
+          sudo xcode-select -s /Applications/Xcode_26.3.app
+          sed -i '' 's/PRODUCT_BUNDLE_IDENTIFIER = dev.kireyeu.akai;/PRODUCT_BUNDLE_IDENTIFIER = dev.kireyeu.akai.preview;/' Akai.xcodeproj/project.pbxproj
+          xcodebuild build -project Akai.xcodeproj -scheme Akai -configuration Debug -clonedSourcePackagesDirPath .spm -derivedDataPath .build COMPILER_INDEX_STORE_ENABLE=NO -destination 'generic/platform=macOS' CODE_SIGN_STYLE=Manual "CODE_SIGN_IDENTITY=-" DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= | xcbeautify --renderer github-actions
+          mkdir out
+          ditto .build/Build/Products/Debug/Akai.app "out/AK.AI Preview.app"
+          cd out && ditto -c -k --sequesterRsrc --keepParent "AK.AI Preview.app" preview.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: out/preview.zip
+          retention-days: 14
+
+      - name: Shots
+        run: |
+          mkdir -p shots
+          app="$PWD/.build/Build/Products/Debug/Akai.app"
+          box="$HOME/Library/Containers/dev.kireyeu.akai.preview/Data/Documents"
+          for screen in new chat; do
+          for style in Light Dark; do
+            name="$screen-$style"
+            "$app/Contents/MacOS/Akai" -AkaiDemo "$screen" -AkaiSnapshot "$name" -AkaiClaude on -AppleInterfaceStyle "$style" -AppleLanguages "(ru)" -AppleLocale ru_RU &
+            pid=$!
+            wid=""
+            for _ in $(seq 1 30); do
+              sleep 1
+              wid=$(cat "$box/$name.window" 2>/dev/null || cat "$HOME/Documents/$name.window" 2>/dev/null || true)
+              [ -n "$wid" ] && break
+            done
+            sleep 2
+            for i in 1 2 3 4 5 6; do
+              screencapture -x -o -l"$wid" "shots/$name-$i.png" || true
+              sleep 0.5
+            done
+            kill "$pid" 2>/dev/null || true
+            sleep 1
+          done
+          done
+          ls -la shots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
+          retention-days: 14
