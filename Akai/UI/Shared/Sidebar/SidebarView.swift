@@ -157,18 +157,8 @@ struct SidebarView: View {
 
                 homeButton
 
-                if #available(iOS 26, macOS 26, *) {
-                    HStack(spacing: 0) {
-                        searchButton
-                        newChatButton
-                    }
-                    .paperControl(Capsule())
-                } else {
-                    searchButton
-                        .paperControl(Circle())
-                    newChatButton
-                        .paperControl(Circle())
-                }
+                searchButton
+                    .paperControl(Circle())
             }
         }
     }
@@ -198,9 +188,13 @@ struct SidebarView: View {
                     .appFont(size: Metrics.sidebar(16), weight: .semibold)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
+                Spacer(minLength: 4)
+                Image(systemName: "square.and.pencil")
+                    .appFont(size: Metrics.sidebar(17), weight: .medium)
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 14)
+            .padding(.leading, 14)
+            .padding(.trailing, 16)
             .frame(maxWidth: .infinity)
             .scaledFrame(height: Metrics.control)
             .background(Capsule().fill(LinearGradient(colors: [Palette.homeTop, Palette.homeBottom], startPoint: .top, endPoint: .bottom)))
@@ -209,16 +203,9 @@ struct SidebarView: View {
         }
         .buttonStyle(HomeButtonStyle())
         .accessibilityLabel(Text("Home"))
+        .accessibilityHint(Text("New chat"))
         .accessibilityAddTraits(conversationStore.atHome ? .isSelected : [])
         .accessibilityIdentifier("sidebar.home")
-    }
-
-    private var newChatButton: some View {
-        Button(action: onNewConversationTap) {
-            ToolbarGlyph(systemImage: "square.and.pencil")
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("New chat"))
     }
 }
 
