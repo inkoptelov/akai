@@ -9,6 +9,7 @@ extension Palette {
     static let engraving = dynamic(0x722552, 0xC4669C)
     static let wordmark = dynamic(0x151A29, 0xECECEC)
     static let plateEdge = ink(0.06, 0.1)
+    static let logoGlow = dynamic(0x722552, 0xC4669C, lightAlpha: 0.1, darkAlpha: 0.16)
 }
 
 struct StartScreen: View {
@@ -27,7 +28,7 @@ struct StartScreen: View {
             let wide = proxy.size.width >= 560
             ScrollView {
                 VStack(spacing: wide ? 44 : 32) {
-                    StartLogo(size: wide ? 132 : 104)
+                    StartLogo(size: wide ? 210 : 150)
                     if !projects.isEmpty {
                         projectGrid(wide: wide)
                     }
@@ -67,30 +68,58 @@ struct StartScreen: View {
 struct StartLogo: View {
     var size: CGFloat
 
+    private var letterSize: CGFloat {
+        max(size * 0.12, 17)
+    }
+
+    private var spacing: CGFloat {
+        letterSize * 0.42
+    }
+
     var body: some View {
-        VStack(spacing: size * 0.08) {
+        VStack(spacing: size * 0.07) {
             Image("akai-logo")
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()
                 .frame(width: size, height: size)
-            HStack(alignment: .lastTextBaseline, spacing: size * 0.025) {
-                letters("AK")
-                Circle()
-                    .fill(Palette.engraving)
-                    .frame(width: size * 0.055, height: size * 0.055)
-                letters("AI")
+                .background {
+                    RadialGradient(stops: [
+                        .init(color: Palette.logoGlow, location: 0),
+                        .init(color: Palette.logoGlow.opacity(0.45), location: 0.3),
+                        .init(color: Palette.logoGlow.opacity(0.12), location: 0.62),
+                        .init(color: Palette.logoGlow.opacity(0), location: 1),
+                    ], center: .center, startRadius: 0, endRadius: size * 1.1)
+                    .frame(width: size * 2.2, height: size * 2.2)
+                    .allowsHitTesting(false)
+                }
+            HStack(spacing: letterSize * 1.1) {
+                rule(from: .leading, to: .trailing)
+                HStack(spacing: spacing) {
+                    letter("A")
+                    letter("K")
+                    Circle()
+                        .fill(Palette.engraving)
+                        .frame(width: letterSize * 0.17, height: letterSize * 0.17)
+                    letter("A")
+                    letter("I")
+                }
+                rule(from: .trailing, to: .leading)
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "AK.AI"))
     }
 
-    private func letters(_ text: String) -> some View {
+    private func letter(_ text: String) -> some View {
         Text(verbatim: text)
-            .font(.system(size: size * 0.22, weight: .semibold))
-            .tracking(size * 0.025)
+            .font(.system(size: letterSize, weight: .semibold))
             .foregroundStyle(Palette.wordmark)
+    }
+
+    private func rule(from start: UnitPoint, to end: UnitPoint) -> some View {
+        LinearGradient(colors: [Palette.engraving.opacity(0), Palette.engraving.opacity(0.55)], startPoint: start, endPoint: end)
+            .frame(width: size * 0.34, height: 1)
     }
 }
 
